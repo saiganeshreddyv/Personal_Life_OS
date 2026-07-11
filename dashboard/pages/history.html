@@ -1,0 +1,113 @@
+<div class="page-header">
+
+    <div>
+
+        <h1>History</h1>
+
+        <p>Track every reminder activity.</p>
+
+    </div>
+
+    <button
+        id="exportHistory"
+        class="btn">
+
+        Export History
+
+    </button>
+
+</div>
+
+<div class="history-toolbar">
+
+    <input
+
+        id="historySearch"
+
+        type="text"
+
+        class="search-box"
+
+        placeholder="Search history..."
+
+    >
+
+    <div class="filter-buttons">
+
+        <button
+            class="filter active-filter"
+            data-filter="today">
+
+            Today
+
+        </button>
+
+        <button
+            class="filter"
+            data-filter="week">
+
+            Week
+
+        </button>
+
+        <button
+            class="filter"
+            data-filter="month">
+
+            Month
+
+        </button>
+
+        <button
+            class="filter"
+            data-filter="all">
+
+            All
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="card">
+
+    <table class="history-table">
+
+        <thead>
+
+            <tr>
+
+                <th>Date</th>
+
+                <th>Time</th>
+
+                <th>Reminder</th>
+
+                <th>Category</th>
+
+                <th>Status</th>
+
+                <th>Progress</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody id="historyTableBody">
+
+            <tr>
+
+                <td colspan="6" style="text-align:center;padding:30px;">
+
+                    Loading History...
+
+                </td>
+
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>

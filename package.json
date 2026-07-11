@@ -1,0 +1,47 @@
+{
+  "name": "sai-pet-manager",
+  "version": "1.0.0",
+  "description": "Personal Life OS",
+  "main": "main.js",
+  "author": "Sai Ganesh",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "pack": "electron-builder --dir",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "build": {
+    "appId": "com.lifeos.desktop",
+    "productName": "Personal Life OS",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "**/*",
+      "!release/**/*",
+      "!node_modules/.cache/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Personal Life OS"
+    }
+  },
+  "devDependencies": {
+    "electron": "^43.1.0",
+    "electron-builder": "^26.15.3"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "electron-is-dev": "^3.0.1",
+    "electron-store": "^11.0.2",
+    "node-cron": "^4.6.0"
+  }
+}

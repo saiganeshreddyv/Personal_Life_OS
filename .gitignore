@@ -1,0 +1,27 @@
+# Node modules
+node_modules/
+
+# Electron build output
+release/
+dist/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
+
+# Environment files
+.env
+.env.local
+
+# Database (optional)
+# Uncomment if you don't want to commit your local database
+# *.db
+# *.sqlite
