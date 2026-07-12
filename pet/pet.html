@@ -39,7 +39,48 @@ const ctx = canvas.getContext("2d");
 const video = document.getElementById("v");
 
 let currentAnimation = "";
+let currentReminder = null;
 let drawing = false;
+
+let petVideos = {
+
+    walk: "",
+
+    complete: "",
+
+    snooze: ""
+
+};
+
+// Load saved videos
+(async () => {
+
+    try {
+
+        const saved =
+            await ipcRenderer.invoke("get-pet-videos");
+
+        petVideos = {
+
+            walk: saved.walk || petVideos.walk,
+
+            complete: saved.complete || petVideos.complete,
+
+            snooze: saved.snooze || petVideos.snooze
+
+        };
+
+        console.log("✅ Pet Videos Loaded:", petVideos);
+
+    }
+
+    catch(err){
+
+        console.error(err);
+
+    }
+
+})();
 
 resizeCanvas();
 
@@ -52,39 +93,59 @@ function resizeCanvas(){
 
 }
 
-/* ===========================================
-   Start Walking
-=========================================== */
+ipcRenderer.on("start-anim", (event, reminder) => {
 
-ipcRenderer.on("start-anim",(event,reminder)=>{
+    currentReminder = reminder;
 
     console.log("Walking:", reminder.title);
 
+    if (!petVideos.walk) {
+
+        console.log("No walk animation. Showing popup directly.");
+
+        ipcRenderer.send("show-popup");
+
+        return;
+
+    }
+
     playAnimation(
-        "../Video Project 2.1.mp4",
+        petVideos.walk,
         "walk"
     );
-});
 
+});
 
 ipcRenderer.on("play-complete", () => {
 
     currentAnimation = "";
 
+    if (!petVideos.complete) {
+
+        return;
+
+    }
+
     playAnimation(
-        "../Video_Complete.mp4",
+        petVideos.complete,
         "complete"
     );
 
 });
 
 
-ipcRenderer.on("play-snooze",()=>{
+ipcRenderer.on("play-snooze", () => {
 
     currentAnimation = "";
 
+    if (!petVideos.snooze) {
+
+        return;
+
+    }
+
     playAnimation(
-        "../Video_Snooze.mp4",
+        petVideos.snooze,
         "snooze"
     );
 
@@ -105,7 +166,15 @@ function playAnimation(file,type){
 
     video.currentTime = 0;
 
-    video.src = file;
+    if(!file){
+
+    console.error("No animation selected.");
+
+    return;
+
+}
+
+video.src = file;
 
     video.load();
 
@@ -129,33 +198,67 @@ function playAnimation(file,type){
 
 }
 
-/* ===========================================
-   Animation Finished
-=========================================== */
 video.onended = () => {
 
-    if (currentAnimation === "walk") {
+    if(currentAnimation==="walk"){
 
-        // Keep the last frame on screen
-        drawing = false;
+    drawing=false;
 
-        ipcRenderer.send("show-popup");
+    currentAnimation="";
+
+    ipcRenderer.send(
+
+        "show-popup",
+
+        currentReminder
+
+    );
+
+    return;
+
+}
+
+drawing=false;
+
+ctx.clearRect(
+
+    0,
+
+    0,
+
+    canvas.width,
+
+    canvas.height
+
+);
+
+    // -----------------------
+    // Complete Finished
+    // -----------------------
+
+    if (currentAnimation === "complete") {
+
+        currentAnimation = "";
+
+        ipcRenderer.send(
+            "show-progress-popup"
+        );
 
         return;
 
     }
 
-    // Only clear after Complete/Snooze
-    drawing = false;
+    // -----------------------
+    // Snooze Finished
+    // -----------------------
 
-    ctx.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
+    if (currentAnimation === "snooze") {
 
-    currentAnimation = "";
+        currentAnimation = "";
+
+        return;
+
+    }
 
 };
 /* ===========================================

@@ -1,7 +1,3 @@
-// ======================================
-// Load Pages
-// ======================================
-
 async function loadPage(page) {
 
     try {
@@ -13,12 +9,6 @@ async function loadPage(page) {
         document.getElementById("content").innerHTML = html;
 
         switch (page) {
-
-            case "dashboard":
-
-                await loadDashboard();
-
-                break;
 
             case "reminders":
 
@@ -44,7 +34,7 @@ async function loadPage(page) {
 
 }
 
-loadPage("dashboard");
+loadPage("reminders");
 
 // ======================================
 // Sidebar Navigation
@@ -257,7 +247,29 @@ async function loadReminders() {
 
         const container =
             document.getElementById("remindersContainer");
+        document.getElementById("walkVideo").onclick = ()=>{
 
+    chooseVideo("walk");
+
+};
+
+document.getElementById("completeVideo").onclick = ()=>{
+
+    chooseVideo("complete");
+
+};
+
+document.getElementById("snoozeVideo").onclick = ()=>{
+
+    chooseVideo("snooze");
+
+};
+
+document.getElementById("saveVideos").onclick =
+
+    savePetVideos;
+
+await loadPetVideos();
         if (!container)
             return;
 
@@ -281,17 +293,28 @@ async function loadReminders() {
 
         }
 
-        reminders.forEach(reminder => {
+        for (const reminder of reminders) {
 
-            container.insertAdjacentHTML(
+    const progress = await ipcRenderer.invoke(
 
-                "beforeend",
+    "get-reminder-progress",
 
-                createReminderCard(reminder)
+    reminder.id
 
-            );
+);
 
-        });
+reminder.completed = progress.completed;
+reminder.progressTarget = progress.target;
+
+    container.insertAdjacentHTML(
+
+        "beforeend",
+
+        createReminderCard(reminder)
+
+    );
+
+}
 
     }
 
@@ -302,6 +325,113 @@ async function loadReminders() {
     }
 
 }
+// ======================================
+// Pet Videos
+// ======================================
+
+let petVideoPaths = {
+
+    walk: "",
+
+    complete: "",
+
+    snooze: ""
+
+};
+
+// ======================================
+// Choose Video
+// ======================================
+
+async function chooseVideo(type){
+
+    const filePath = await ipcRenderer.invoke(
+
+        "pick-pet-video",
+
+        type
+
+    );
+
+    if(!filePath)
+        return;
+
+    petVideoPaths[type] = filePath;
+
+    const fileName =
+
+        filePath.split("\\").pop();
+
+    document.getElementById(
+
+        type + "Name"
+
+    ).innerHTML =
+
+        "✅ " + fileName;
+
+}
+
+// ======================================
+// Load Saved Videos
+// ======================================
+
+async function loadPetVideos(){
+
+    petVideoPaths =
+
+        await ipcRenderer.invoke(
+
+            "get-pet-videos"
+
+        );
+
+    ["walk","complete","snooze"].forEach(type=>{
+
+        if(
+
+            petVideoPaths[type]
+
+        ){
+
+            document.getElementById(
+
+                type + "Name"
+
+            ).innerHTML =
+
+                "✅ " +
+
+                petVideoPaths[type]
+
+                .split("\\")
+
+                .pop();
+
+        }
+
+    });
+
+}
+
+// ======================================
+// Save Videos
+// ======================================
+
+async function savePetVideos(){
+
+    await ipcRenderer.invoke(
+
+        "save-pet-videos",
+
+        petVideoPaths
+
+    );
+
+    alert("✅ Videos Saved Successfully.");
+
+}
+
 function getCategoryIcon(category){
 
     const icons = {
@@ -515,3 +645,52 @@ function testPetDashboard() {
 window.openAddReminder = openAddReminder;
 window.pauseAllDashboard = pauseAllDashboard;
 window.testPetDashboard = testPetDashboard;
+
+
+// ======================================
+// Edit & Delete Buttons
+// ======================================
+
+document.addEventListener("click", async (e) => {
+
+    // ---------------- Edit ----------------
+
+    if (e.target.classList.contains("edit-btn")) {
+
+        const id = Number(e.target.dataset.id);
+
+        await openEditReminder(id);
+
+    }
+
+    // ---------------- Delete ----------------
+
+    if (e.target.classList.contains("delete-btn")) {
+
+    const id = Number(e.target.dataset.id);
+
+    showConfirmDialog(
+
+        "Delete Reminder",
+
+        "Are you sure you want to delete this reminder?",
+
+        async ()=>{
+
+            await ipcRenderer.invoke(
+
+                "delete-reminder",
+
+                id
+
+            );
+
+            await loadReminders();
+
+        }
+
+    );
+
+}
+
+});

@@ -79,33 +79,37 @@ window.createReminderCard = function(reminder){
 
             <div>
 
-                <strong>Animation</strong>
+    <strong>
 
-                <span>${reminder.animation}</span>
+        Progress
 
-            </div>
+    </strong>
+
+    ${reminder.completed}/${reminder.progressTarget}
+
+</div>
 
         </div>
 
         <div class="card-actions">
 
-            <button
-                class="btn small-btn"
-                data-id="${reminder.id}">
+    <button
+        class="btn small-btn edit-btn"
+        data-id="${reminder.id}">
 
-                Edit
+        Edit
 
-            </button>
+    </button>
 
-            <button
-                class="btn delete-btn"
-                data-id="${reminder.id}">
+    <button
+        class="btn delete-btn"
+        data-id="${reminder.id}">
 
-                Delete
+        Delete
 
-            </button>
+    </button>
 
-        </div>
+</div>
 
     </div>
     `;

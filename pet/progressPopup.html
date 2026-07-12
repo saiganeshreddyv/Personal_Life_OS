@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+
+<style>
+
+body{
+
+    margin:0;
+
+    width:100vw;
+    height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background:transparent;
+
+    font-family:Arial,sans-serif;
+
+}
+
+#box{
+
+    width:280px;
+
+    background:white;
+
+    border-radius:22px;
+
+    padding:22px;
+
+    text-align:center;
+
+}
+
+h2{
+
+    margin:0;
+
+    color:#4f46e5;
+
+}
+
+#count{
+
+    font-size:30px;
+
+    font-weight:bold;
+
+    margin-top:15px;
+
+}
+
+#msg{
+
+    margin-top:12px;
+
+    color:#666;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="box">
+
+    <h2 id="title"></h2>
+
+    <div id="count"></div>
+
+    <div id="msg"></div>
+
+</div>
+
+<script>
+
+const { ipcRenderer } = require("electron");
+
+const title =
+    document.getElementById("title");
+
+const count =
+    document.getElementById("count");
+
+const msg =
+    document.getElementById("msg");
+
+const box =
+    document.getElementById("box");
+
+ipcRenderer.on(
+
+    "progress-data",
+
+    (event,data)=>{
+
+        console.log("Progress Data:", data);
+
+        // Show popup only after data arrives
+        box.style.display = "block";
+
+        title.innerHTML =
+            `🎉 ${data.title}`;
+
+        count.innerHTML =
+            `${data.completed} / ${data.target} ${data.unit}`;
+
+        let message =
+            "Keep it up! 💪";
+
+        switch(data.category){
+
+            case "Water":
+                message = "💧 Stay Hydrated!";
+                break;
+
+            case "Medicine":
+                message = "💊 Take care of yourself.";
+                break;
+
+            case "Workout":
+                message = "🏋 Great Job!";
+                break;
+
+            case "Study":
+                message = "📚 Keep Learning!";
+                break;
+
+            case "Reading":
+                message = "📖 Nice Progress!";
+                break;
+
+            case "Walking":
+                message = "🚶 Keep Moving!";
+                break;
+
+            case "Coding":
+                message = "💻 Great Coding Session!";
+                break;
+
+        }
+
+        if(data.completed >= data.target){
+
+            title.innerHTML =
+                "🏆 Goal Completed!";
+
+            message =
+                "Amazing! See you tomorrow 🎉";
+
+        }
+
+        msg.innerHTML = message;
+
+    }
+
+);
+
+</script>
+
+</body>
+
+</html>

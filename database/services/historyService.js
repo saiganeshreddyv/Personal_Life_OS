@@ -95,14 +95,82 @@ function clearHistory() {
 
 }
 
+
+// ==========================================
+// Today's Progress For Reminder
+// ==========================================
+
+function getTodayProgress(reminderId) {
+
+    const row = db.prepare(`
+
+        SELECT COUNT(*) AS completed
+
+        FROM history
+
+        WHERE reminder_id = ?
+
+        AND status = 'Completed'
+
+        AND DATE(created_at)=DATE('now','localtime')
+
+    `).get(reminderId);
+
+    return row.completed;
+
+}
+
+// ==========================================
+// Today's Progress Details
+// ==========================================
+function getTodayProgressDetails(reminderId) {
+
+    // Get today's completed count
+    const history = db.prepare(`
+
+        SELECT
+            COUNT(*) AS completed
+
+        FROM history
+
+        WHERE reminder_id = ?
+        AND status = 'Completed'
+        AND DATE(created_at)=DATE('now','localtime')
+
+    `).get(reminderId);
+
+    // Get target from reminder
+    const reminder = db.prepare(`
+
+        SELECT target_count
+
+        FROM reminders
+
+        WHERE id = ?
+
+    `).get(reminderId);
+
+    return {
+
+        completed: history?.completed || 0,
+
+        target: reminder?.target_count || 0
+
+    };
+
+}
+
+
 module.exports = {
 
     addHistory,
 
     getTodayHistory,
+    getTodayProgress,
+
+    getTodayProgressDetails,
 
     getRecentHistory,
 
     clearHistory
-
 };

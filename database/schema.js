@@ -39,7 +39,11 @@ CREATE TABLE IF NOT EXISTS reminders (
 
     enabled INTEGER DEFAULT 1,
 
-    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    next_trigger DATETIME,
+
+    last_completed DATETIME,
+
+    created_at DATETIME DEFAULT (datetime('now','localtime'))
 
 );
 `).run();

@@ -12,28 +12,39 @@
     "postinstall": "electron-builder install-app-deps"
   },
   "build": {
-    "appId": "com.lifeos.desktop",
-    "productName": "Personal Life OS",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "**/*",
-      "!release/**/*",
-      "!node_modules/.cache/**/*"
-    ],
-    "win": {
-      "target": "nsis",
-      "icon": "assets/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Personal Life OS"
-    }
+  "appId": "com.lifeos.desktop",
+  "productName": "Personal Life OS",
+
+  "compression": "maximum",
+
+  "directories": {
+    "output": "release"
   },
+
+  "files": [
+    "**/*",
+    "!release/**/*",
+    "!node_modules/.cache/**/*",
+    "!*.md",
+    "!*.log",
+    "!videos/**/*",
+    "!test/**/*",
+    "!tests/**/*"
+  ],
+
+  "win": {
+    "target": "nsis",
+    "icon": "assets/icon.ico"
+  },
+
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Personal Life OS"
+  }
+},
   "devDependencies": {
     "electron": "^43.1.0",
     "electron-builder": "^26.15.3"

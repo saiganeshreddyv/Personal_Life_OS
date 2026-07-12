@@ -11,10 +11,7 @@ topbar.innerHTML = `
 <div class="top-right">
 
     <span>🟢 Offline</span>
-
-    <span class="user">
-        Sai Ganesh
-    </span>
+    
 
 </div>
 

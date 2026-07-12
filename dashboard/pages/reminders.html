@@ -1,34 +1,153 @@
 <div class="page-header">
 
     <div>
+
         <h1>Reminders</h1>
+
         <p>Manage all your reminders from one place.</p>
+
     </div>
 
-    <button class="btn">
+    <button class="btn"
+        onclick="openReminderModal()">
+
+
         + New Reminder
+
     </button>
 
 </div>
 
-<div class="reminder-toolbar">
+<!-- ========================================= -->
+<!-- PET ANIMATIONS -->
+<!-- ========================================= -->
 
-    <input
-        type="text"
-        placeholder="Search reminders..."
-        class="search-box"
-    >
+<div class="card pet-card">
 
-    <div class="filter-buttons">
+    <div class="section-header">
 
-        <button class="filter active-filter">All</button>
-        <button class="filter">Active</button>
-        <button class="filter">Disabled</button>
+        <h2>🐾 Pet Animations</h2>
+
+        <span>Upload once and use forever</span>
+
+    </div>
+
+    <div class="pet-grid">
+
+        <div class="pet-item">
+
+    <label>Walk Animation</label>
+
+    <button id="walkVideo" class="btn">
+
+        Choose Walk Video
+
+    </button>
+
+    <span id="walkName">
+
+        Not Selected
+
+    </span>
+
+</div>
+
+<div class="pet-item">
+
+    <label>Complete Animation</label>
+
+    <button id="completeVideo" class="btn">
+
+        Choose Complete Video
+
+    </button>
+
+    <span id="completeName">
+
+        Not Selected
+
+    </span>
+
+</div>
+
+<div class="pet-item">
+
+    <label>Snooze Animation</label>
+
+    <button id="snoozeVideo" class="btn">
+
+        Choose Snooze Video
+
+    </button>
+
+    <span id="snoozeName">
+
+        Not Selected
+
+    </span>
+
+</div>
+
+    </div>
+
+    <div class="pet-actions">
+
+        <button
+            id="saveVideos"
+            class="btn">
+
+            Save Videos
+
+        </button>
 
     </div>
 
 </div>
 
-<div id="remindersContainer" class="reminders-grid">
+
+<!-- ========================================= -->
+<!-- REMINDERS -->
+<!-- ========================================= -->
+
+<div
+    id="remindersContainer"
+    class="reminders-grid">
+
+</div>
+
+<!-- ========================================= -->
+<!-- EMPTY STATE -->
+<!-- ========================================= -->
+
+<div
+    id="emptyReminders"
+    class="empty-state"
+    style="display:none;">
+
+    <div style="font-size:70px;">
+
+        🐾
+
+    </div>
+
+    <h2>
+
+        No Reminders Yet
+
+    </h2>
+
+    <p>
+
+        Create your first reminder to start using Personal Life OS.
+
+    </p>
+
+    <button
+        class="btn"
+        onclick="openReminderModal()">
+
+        + Add Reminder
+
+    </button>
 
 </div>

@@ -4,41 +4,142 @@
 <meta charset="UTF-8">
 
 <style>
-
 body{
+
     margin:0;
+
     width:100vw;
     height:100vh;
 
     display:flex;
+
     justify-content:center;
+
     align-items:center;
 
     background:transparent;
+
     overflow:hidden;
 
-    font-family:Arial,sans-serif;
-}
+    font-family:"Segoe UI",sans-serif;
 
+}
 #box{
 
-    background:white;
-    padding:15px;
+    width:260px;
 
-    border-radius:15px;
+    background:#ffffff;
 
-    box-shadow:0 8px 20px rgba(0,0,0,.25);
+    border-radius:18px;
 
-    text-align:center;
+    padding:18px;
+
+
+}
+
+@keyframes popup{
+
+    from{
+
+        opacity:0;
+        transform:translateY(-20px) scale(.95);
+
+    }
+
+    to{
+
+        opacity:1;
+        transform:translateY(0) scale(1);
+
+    }
+
+}
+
+#reminderTitle{
+
+    margin:0;
+
+    font-size:20px;
+
+    font-weight:700;
+
+    color:#222;
+
+}
+
+#reminderMessage{
+
+    margin:14px 0 18px;
+
+    font-size:14px;
+
+    color:#666;
+
+    line-height:1.6;
+
+}
+
+.buttons{
+
+    display:flex;
+
+    gap:12px;
 
 }
 
 button{
 
-    margin:5px;
-    padding:8px 15px;
+    flex:1;
+
+    border:none;
+
+    border-radius:12px;
+
+    padding:10px;
+
+    font-size:14px;
+
+    font-weight:600;
 
     cursor:pointer;
+
+    transition:.2s;
+
+}
+
+#btnComplete{
+
+    background:#4f46e5;
+
+    color:white;
+
+}
+
+#btnComplete:hover{
+
+    background:#4338ca;
+
+}
+
+#btnSnooze{
+
+    background:#f3f4f6;
+
+    color:#444;
+
+}
+
+#btnSnooze:hover{
+
+    background:#e5e7eb;
+
+}
+
+button:disabled{
+
+    opacity:.5;
+
+    cursor:not-allowed;
 
 }
 
@@ -50,30 +151,110 @@ button{
 
 <div id="box">
 
-    <div style="margin-bottom:10px;">
-        Time to drink water!
+    <h3 id="reminderTitle">
+        Reminder
+    </h3>
+
+    <div
+        id="reminderMessage"
+        style="margin:12px 0;"
+    >
+        Reminder Message
     </div>
 
+    <div class="buttons">
+
     <button id="btnComplete">
-        Completed
+        ✓ Complete
     </button>
 
     <button id="btnSnooze">
-        Snooze
+        😴 Snooze
     </button>
 
 </div>
 
+</div>
 <script>
 
 const { ipcRenderer } = require("electron");
 
-document.getElementById("btnComplete").onclick = () => {
+const title =
+    document.getElementById("reminderTitle");
+
+const message =
+    document.getElementById("reminderMessage");
+
+// Receive reminder data
+ipcRenderer.on("popup-data",(event,reminder)=>{
+    console.log("Reminder Data:", reminder);
+    if(!reminder) return;
+
+    title.innerText =
+        reminder.title;
+
+    message.innerText =
+        reminder.popup_message || "Reminder";
+
+});
+
+ipcRenderer.on("show-progress", (event, data) => {
+
+    title.innerHTML = "🎉 Nice!";
+
+    message.innerHTML = `
+        <div>
+            <b>Progress</b><br><br>
+            💧 ${data.completed} / ${data.target} Glasses
+            <br><br>
+            Keep it up! 💪
+        </div>
+    `;
+
+    document.getElementById("btnComplete").style.display = "none";
+    document.getElementById("btnSnooze").style.display = "none";
+
+});
+
+// Completed
+document.getElementById("btnComplete").onclick = ()=>{
+
     ipcRenderer.send("pet-complete");
+
 };
 
-document.getElementById("btnSnooze").onclick = () => {
+// Snooze
+document.getElementById("btnSnooze").onclick = ()=>{
+
+    title.innerText = "😴 Snoozed";
+
+    message.innerText =
+        "I'll remind you again in 10 minutes.";
+
+    document.getElementById("btnComplete").disabled = true;
+    document.getElementById("btnSnooze").disabled = true;
+
     ipcRenderer.send("pet-snooze");
+
+};
+
+ipcRenderer.on("show-snooze-message", () => {
+
+    title.innerText = "😴 Snoozed";
+
+    message.innerText =
+        "I'll remind you again in 10 minutes.";
+
+    document.getElementById("btnComplete").style.display = "none";
+
+    document.getElementById("btnSnooze").style.display = "none";
+
+});
+
+document.getElementById("btnSnooze").onclick = () => {
+
+    ipcRenderer.send("pet-snooze");
+
 };
 
 </script>

@@ -194,13 +194,53 @@ const modal = document.getElementById("reminderModal");
 
 modal.style.display = "none";
 
-window.openReminderModal = () => {
+window.openReminderModal = (isEdit = false) => {
+
+    // Reset only for NEW reminder
+    if (!isEdit) {
+
+        editingReminderId = null;
+
+        document.getElementById("reminderTitle").value = "";
+
+        document.getElementById("category").value = "Water";
+
+        updateCategoryFields();
+
+        document.getElementById("reminderType").value = "interval";
+
+        document.getElementById("interval").value = 60;
+
+        document.getElementById("time").value = "";
+
+        document.getElementById("startTime").value = "";
+
+        document.getElementById("endTime").value = "";
+
+        document.getElementById("animation").value = "Walk";
+
+        document.getElementById("message").value = "";
+
+        document.querySelectorAll("#repeatDays input").forEach(cb => {
+
+            cb.checked = false;
+
+        });
+
+        document.getElementById("saveReminder").innerText =
+            "Save Reminder";
+    }
 
     modal.style.display = "flex";
 
 };
 
 window.closeReminderModal = () => {
+
+    editingReminderId = null;
+
+    document.getElementById("saveReminder").innerText =
+        "Save Reminder";
 
     modal.style.display = "none";
 
@@ -218,6 +258,8 @@ const targetLabel = document.getElementById("targetLabel");
 const targetCount = document.getElementById("targetCount");
 
 let selectedUnit = "Glasses";
+
+let editingReminderId = null;
 
 function updateCategoryFields() {
 
@@ -275,7 +317,6 @@ category.addEventListener("change", updateCategoryFields);
 // --------------------------------------
 // Save Reminder
 // --------------------------------------
-
 document.getElementById("saveReminder").onclick = async () => {
 
     const repeatDays = [];
@@ -288,6 +329,8 @@ document.getElementById("saveReminder").onclick = async () => {
         });
 
     const reminder = {
+
+        id: editingReminderId,
 
         title: document.getElementById("reminderTitle").value,
 
@@ -315,10 +358,95 @@ document.getElementById("saveReminder").onclick = async () => {
 
     };
 
-    await ipcRenderer.invoke("save-reminder", reminder);
+    if (editingReminderId) {
+
+        await ipcRenderer.invoke(
+
+            "update-reminder",
+
+            reminder
+
+        );
+
+    }
+
+    else {
+
+        await ipcRenderer.invoke(
+
+            "save-reminder",
+
+            reminder
+
+        );
+
+    }
+
+    editingReminderId = null;
+
+    document.getElementById("saveReminder").innerText =
+        "Save Reminder";
 
     await loadReminders();
 
     closeReminderModal();
+
+};
+window.openEditReminder = async function(id){
+
+    editingReminderId = id;
+
+    const reminder = await ipcRenderer.invoke(
+
+        "get-reminder",
+
+        id
+
+    );
+
+    openReminderModal(true);
+
+    document.getElementById("reminderTitle").value =
+        reminder.title;
+
+    document.getElementById("category").value =
+        reminder.category;
+
+    updateCategoryFields();
+
+    document.getElementById("targetCount").value =
+        reminder.target_count;
+
+    document.getElementById("reminderType").value =
+        reminder.reminder_type;
+
+    document.getElementById("interval").value =
+        reminder.interval_minutes;
+
+    document.getElementById("time").value =
+        reminder.reminder_time || "";
+
+    document.getElementById("startTime").value =
+        reminder.start_time || "";
+
+    document.getElementById("endTime").value =
+        reminder.end_time || "";
+
+    document.getElementById("animation").value =
+        reminder.animation;
+
+    document.getElementById("message").value =
+        reminder.popup_message;
+
+    document.querySelectorAll("#repeatDays input").forEach(cb=>{
+
+        cb.checked = reminder.repeat_days
+            ?.split(",")
+            .includes(cb.value);
+
+    });
+
+    document.getElementById("saveReminder").innerText =
+        "Update Reminder";
 
 };

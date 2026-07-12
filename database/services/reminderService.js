@@ -10,56 +10,72 @@ function addReminder(reminder) {
 
         INSERT INTO reminders(
 
-            title,
-            category,
-            target_count,
-            unit,
-            reminder_type,
-            interval_minutes,
-            reminder_time,
-            start_time,
-            end_time,
-            repeat_days,
-            animation,
-            popup_message
+    title,
+    category,
+    target_count,
+    unit,
+    reminder_type,
+    interval_minutes,
+    reminder_time,
+    start_time,
+    end_time,
+    repeat_days,
+    animation,
+    popup_message,
+    next_trigger,
+    last_completed
 
-        )
+)
 
-        VALUES(
+VALUES(
 
-            ?,?,?,?,?,?,?,?,?,?,?,?
+    ?,?,?,?,?,?,?,?,?,?,?,?,?,?
 
-        )
+)
 
     `);
 
+    let nextTrigger = null;
+
+if (reminder.type === "interval") {
+
+    const next = new Date();
+
+    next.setMinutes(
+        next.getMinutes() + Number(reminder.interval)
+    );
+
+    const pad = n => String(n).padStart(2, "0");
+
+nextTrigger =
+    `${next.getFullYear()}-${
+        pad(next.getMonth() + 1)}-${
+        pad(next.getDate())} ${
+        pad(next.getHours())}:${
+        pad(next.getMinutes())}:${
+        pad(next.getSeconds())}`;
+
+}
+
     stmt.run(
 
-        reminder.title,
+    reminder.title,
+    reminder.category,
+    reminder.targetCount,
+    reminder.unit,
+    reminder.type,
+    reminder.interval,
+    reminder.time,
+    reminder.startTime,
+    reminder.endTime,
+    reminder.repeatDays,
+    reminder.animation,
+    reminder.message,
 
-        reminder.category,
+    nextTrigger,
+    null    // last_completed
 
-        reminder.targetCount,
-
-        reminder.unit,
-
-        reminder.type,
-
-        reminder.interval,
-
-        reminder.time,
-
-        reminder.startTime,
-
-        reminder.endTime,
-
-        reminder.repeatDays,
-
-        reminder.animation,
-
-        reminder.message
-
-    );
+);
 
     console.log("✅ Reminder Saved:", reminder.title);
 
@@ -89,6 +105,8 @@ function getReminders() {
 
 }
 
+
+
 // ===========================================
 // Get Enabled Reminders
 // ===========================================
@@ -112,8 +130,7 @@ function getEnabledReminders() {
 // ===========================================
 // Get Reminder By ID
 // ===========================================
-
-function getReminder(id) {
+function getReminder(id){
 
     return db.prepare(`
 
@@ -203,7 +220,7 @@ function resumeAllReminders() {
 // Delete Reminder
 // ===========================================
 
-function deleteReminder(id) {
+function deleteReminder(id){
 
     db.prepare(`
 
@@ -215,10 +232,69 @@ function deleteReminder(id) {
 
 }
 
+
+
+// ===========================================
+// Update Next Trigger
+// ===========================================
+
+function updateNextTrigger(id, dateTime) {
+
+    db.prepare(`
+
+        UPDATE reminders
+
+        SET next_trigger=?
+
+        WHERE id=?
+
+    `).run(dateTime, id);
+
+}
+
+
+
+// ===========================================
+// Update Last Completed
+// ===========================================
+
+function updateLastCompleted(id, dateTime) {
+
+    db.prepare(`
+
+        UPDATE reminders
+
+        SET last_completed=?
+
+        WHERE id=?
+
+    `).run(dateTime, id);
+
+}
+
+
+// ===========================================
+// Clear Next Trigger
+// ===========================================
+
+function clearNextTrigger(id){
+
+    db.prepare(`
+
+        UPDATE reminders
+
+        SET next_trigger=NULL
+
+        WHERE id=?
+
+    `).run(id);
+
+}
+
+
 // ===========================================
 // Update Reminder
 // ===========================================
-
 function updateReminder(reminder) {
 
     db.prepare(`
@@ -228,71 +304,40 @@ function updateReminder(reminder) {
         SET
 
             title=?,
-
             category=?,
-
             target_count=?,
-
             unit=?,
-
             reminder_type=?,
-
             interval_minutes=?,
-
             reminder_time=?,
-
             start_time=?,
-
             end_time=?,
-
             repeat_days=?,
-
             animation=?,
-
-            popup_message=?,
-
-            enabled=?
+            popup_message=?
 
         WHERE id=?
 
     `).run(
 
         reminder.title,
-
         reminder.category,
-
         reminder.targetCount,
-
         reminder.unit,
-
         reminder.type,
-
         reminder.interval,
-
         reminder.time,
-
         reminder.startTime,
-
         reminder.endTime,
-
         reminder.repeatDays,
-
         reminder.animation,
-
         reminder.message,
-
-        reminder.enabled,
 
         reminder.id
 
     );
 
 }
-
-// ===========================================
-// Module Exports
-// ===========================================
-
 module.exports = {
 
     addReminder,
@@ -311,6 +356,12 @@ module.exports = {
 
     updateReminder,
 
-    deleteReminder
+    deleteReminder,
+
+    updateNextTrigger,
+
+    updateLastCompleted,
+
+    clearNextTrigger
 
 };
