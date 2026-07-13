@@ -177,6 +177,20 @@ button:disabled{
 </div>
 <script>
 
+
+function resetPopup(){
+
+    document.getElementById("btnComplete").style.display = "";
+
+    document.getElementById("btnSnooze").style.display = "";
+
+    document.getElementById("btnComplete").disabled = false;
+
+    document.getElementById("btnSnooze").disabled = false;
+
+}
+
+
 const { ipcRenderer } = require("electron");
 
 const title =
@@ -185,10 +199,25 @@ const title =
 const message =
     document.getElementById("reminderMessage");
 
-// Receive reminder data
+// // Receive reminder data
+// ipcRenderer.on("popup-data",(event,reminder)=>{
+//     console.log("Reminder Data:", reminder);
+//     if(!reminder) return;
+
+//     title.innerText =
+//         reminder.title;
+
+//     message.innerText =
+//         reminder.popup_message || "Reminder";
+
+// });
+
 ipcRenderer.on("popup-data",(event,reminder)=>{
-    console.log("Reminder Data:", reminder);
-    if(!reminder) return;
+
+    if(!reminder)
+        return;
+
+    resetPopup();
 
     title.innerText =
         reminder.title;
@@ -217,6 +246,12 @@ ipcRenderer.on("show-progress", (event, data) => {
 });
 
 // Completed
+// document.getElementById("btnComplete").onclick = ()=>{
+
+//     ipcRenderer.send("pet-complete");
+
+// };
+
 document.getElementById("btnComplete").onclick = ()=>{
 
     ipcRenderer.send("pet-complete");
@@ -224,15 +259,21 @@ document.getElementById("btnComplete").onclick = ()=>{
 };
 
 // Snooze
+// document.getElementById("btnSnooze").onclick = ()=>{
+
+//     title.innerText = "😴 Snoozed";
+
+//     message.innerText =
+//         "I'll remind you again in 10 minutes.";
+
+//     document.getElementById("btnComplete").disabled = true;
+//     document.getElementById("btnSnooze").disabled = true;
+
+//     ipcRenderer.send("pet-snooze");
+
+// };
+
 document.getElementById("btnSnooze").onclick = ()=>{
-
-    title.innerText = "😴 Snoozed";
-
-    message.innerText =
-        "I'll remind you again in 10 minutes.";
-
-    document.getElementById("btnComplete").disabled = true;
-    document.getElementById("btnSnooze").disabled = true;
 
     ipcRenderer.send("pet-snooze");
 
@@ -251,11 +292,11 @@ ipcRenderer.on("show-snooze-message", () => {
 
 });
 
-document.getElementById("btnSnooze").onclick = () => {
+// document.getElementById("btnSnooze").onclick = () => {
 
-    ipcRenderer.send("pet-snooze");
+//     ipcRenderer.send("pet-snooze");
 
-};
+// };
 
 </script>
 

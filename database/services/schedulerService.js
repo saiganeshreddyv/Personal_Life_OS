@@ -376,6 +376,14 @@ function triggerReminder(reminder) {
 
     console.log("🔔 Reminder Triggered:", reminder.title);
 
+    console.log("petWindow exists:", !!petWindow);
+
+console.log("petWindow destroyed:",
+    petWindow?.isDestroyed());
+
+console.log("Pet URL:",
+    petWindow?.webContents.getURL());
+
     if (petWindow && !petWindow.isDestroyed()) {
 
         petWindow.webContents.send(

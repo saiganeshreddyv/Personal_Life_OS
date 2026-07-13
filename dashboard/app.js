@@ -418,17 +418,75 @@ async function loadPetVideos(){
 // Save Videos
 // ======================================
 
+// async function savePetVideos(){
+
+//     await ipcRenderer.invoke(
+
+//         "save-pet-videos",
+
+//         petVideoPaths
+
+//     );
+
+//     alert("✅ Videos Saved Successfully.");
+
+// }
+
+
 async function savePetVideos(){
 
     await ipcRenderer.invoke(
-
         "save-pet-videos",
-
         petVideoPaths
-
     );
 
-    alert("✅ Videos Saved Successfully.");
+    // Reload in the settings page
+    await loadPetVideos();
+
+    // Tell the pet window to reload
+    ipcRenderer.send("reload-pet-videos");
+
+    showSuccessDialog(
+    "Videos Saved",
+    "Pet videos have been saved successfully."
+);
+
+}
+
+
+function showSuccessDialog(title, message) {
+
+    console.log("Success dialog opened");
+
+    const dialog = document.createElement("div");
+
+    dialog.className = "custom-dialog-overlay";
+
+    dialog.innerHTML = `
+        <div class="custom-dialog">
+
+            <div class="dialog-icon success">
+                ✅
+            </div>
+
+            <h2>${title}</h2>
+
+            <p>${message}</p>
+
+            <button class="btn" id="successOk">
+                OK
+            </button>
+
+        </div>
+    `;
+
+    document.body.appendChild(dialog);
+
+    document.getElementById("successOk").onclick = () => {
+
+        dialog.remove();
+
+    };
 
 }
 

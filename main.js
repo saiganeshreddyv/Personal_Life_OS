@@ -260,6 +260,7 @@ ipcMain.handle("get-pet-videos", () => {
 
 });
 
+
 // ======================================
 // Pick & Save Pet Video
 // ======================================
@@ -366,99 +367,196 @@ ipcMain.handle("pick-pet-video", async (event, type) => {
 
     });
 
+
+    ipcMain.on("reload-pet-videos", () => {
+
+        console.log("📤 Sending reload event to pet window");
+
+    if (pet && !pet.isDestroyed()) {
+
+        pet.webContents.send("reload-pet-videos");
+
+    }
+
+});
     // ==========================================
     // Show Popup
     // ==========================================
+// ==========================================
+// Show Popup
+// ==========================================
 
-    ipcMain.on("show-popup", async () => {
+ipcMain.on("show-popup", async (event, reminder) => {
 
-        try {
+    try {
 
-            if (popup && !popup.isDestroyed()) {
+        if (popup && !popup.isDestroyed()) {
 
-                popup.close();
+            popup.close();
 
-                popup = null;
+        }
+
+        popup = new BrowserWindow({
+
+            width: 320,
+
+            height: 210,
+
+            frame: false,
+
+            transparent: true,
+
+            alwaysOnTop: true,
+
+            skipTaskbar: true,
+
+            resizable: false,
+
+            movable: false,
+
+            minimizable: false,
+
+            maximizable: false,
+
+            fullscreenable: false,
+
+            show: false,
+
+            webPreferences: {
+
+                nodeIntegration: true,
+
+                contextIsolation: false
 
             }
 
-            popup = new BrowserWindow({
+        });
 
-                width: 360,
+        popup.setPosition(
 
-                height: 260,
+            width - 360,
 
-                frame: false,
+            Math.floor(height / 2 - 10)
 
-                transparent: true,
+        );
 
-                alwaysOnTop: true,
+        popup.loadFile("pet/popup.html");
 
-                skipTaskbar: true,
+        popup.webContents.once("did-finish-load", () => {
 
-                resizable: false,
-
-                movable: false,
-
-                show: false,
-
-                webPreferences: {
-
-                    nodeIntegration: true,
-
-                    contextIsolation: false
-
-                }
-
-            });
-
-            popup.webContents.once("did-finish-load", () => {
-
-    const reminder =
-        schedulerService.getCurrentReminder();
-
-    console.log("Sending popup:", reminder);
-
-    popup.webContents.send(
-        "popup-data",
-        reminder
-    );
-
-});
-
-await popup.loadFile("pet/popup.html");
-
-if (!popup || popup.isDestroyed()) {
-
-    return;
-
-}
-
-            popup.setPosition(
-
-    width - 380,
-
-    Math.floor(height / 2 - 20)
-
-);
+            popup.webContents.send(
+                "popup-data",
+                reminder
+            );
 
             popup.show();
+
+        });
+
+        popup.on("closed", () => {
+
+            popup = null;
+
+        });
+
+    }
+
+    catch(err){
+
+        console.error(err);
+
+    }
+
+});
+//     ipcMain.on("show-popup", async () => {
+
+//         try {
+
+//             if (popup && !popup.isDestroyed()) {
+
+//                 popup.close();
+
+//                 popup = null;
+
+//             }
+
+//             popup = new BrowserWindow({
+
+//                 width: 360,
+
+//                 height: 260,
+
+//                 frame: false,
+
+//                 transparent: true,
+
+//                 alwaysOnTop: true,
+
+//                 skipTaskbar: true,
+
+//                 resizable: false,
+
+//                 movable: false,
+
+//                 show: false,
+
+//                 webPreferences: {
+
+//                     nodeIntegration: true,
+
+//                     contextIsolation: false
+
+//                 }
+
+//             });
+
+//             popup.webContents.once("did-finish-load", () => {
+
+//     const reminder =
+//         schedulerService.getCurrentReminder();
+
+//     console.log("Sending popup:", reminder);
+
+//     popup.webContents.send(
+//         "popup-data",
+//         reminder
+//     );
+
+// });
+
+// await popup.loadFile("pet/popup.html");
+
+// if (!popup || popup.isDestroyed()) {
+
+//     return;
+
+// }
+
+//             popup.setPosition(
+
+//     width - 380,
+
+//     Math.floor(height / 2 - 20)
+
+// );
+
+//             popup.show();
             
-            popup.on("closed", () => {
+//             popup.on("closed", () => {
 
-                popup = null;
+//                 popup = null;
 
-            });
+//             });
 
-        }
+//         }
 
-        catch (err) {
+//         catch (err) {
 
-            console.error("Popup Error:", err);
+//             console.error("Popup Error:", err);
 
-        }
+//         }
 
-    });
+//     });
 
     // ==========================================
     // Pet Complete
@@ -535,12 +633,27 @@ global.lastProgress = {
     schedulerService.completeCurrentReminder();
 
     // Close popup immediately
-    if (popup && !popup.isDestroyed()) {
+    // if (popup && !popup.isDestroyed()) {
 
-        popup.destroy();
-        popup = null;
+    //     popup.destroy();
+    //     popup = null;
 
-    }
+    // }
+
+    // Tell pet window to hide popup
+// if (pet && !pet.isDestroyed()) {
+
+//     pet.webContents.send("hide-popup");
+
+// }
+// Close popup window
+if (popup && !popup.isDestroyed()) {
+
+    popup.close();
+
+    popup = null;
+
+}
 
     // Play complete animation
     if (pet && !pet.isDestroyed()) {
@@ -737,7 +850,8 @@ if (reminder) {
 
         if (popup && !popup.isDestroyed()) {
 
-            popup.destroy();
+            // popup.destroy();
+            popup.close();
             popup = null;
 
         }
@@ -745,6 +859,17 @@ if (reminder) {
     }, 1800);
 
 }
+
+// if (pet && !pet.isDestroyed()) {
+
+//     pet.webContents.send("show-snooze-message");
+
+// }
+// if (popup && !popup.isDestroyed()) {
+
+//     popup.webContents.send("show-snooze-message");
+
+// }
 
         if (pet && !pet.isDestroyed()) {
 

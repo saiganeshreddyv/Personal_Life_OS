@@ -52,8 +52,38 @@ let petVideos = {
 
 };
 
-// Load saved videos
-(async () => {
+// // Load saved videos
+// (async () => {
+
+//     try {
+
+//         const saved =
+//             await ipcRenderer.invoke("get-pet-videos");
+
+//         petVideos = {
+
+//             walk: saved.walk || petVideos.walk,
+
+//             complete: saved.complete || petVideos.complete,
+
+//             snooze: saved.snooze || petVideos.snooze
+
+//         };
+
+//         console.log("✅ Pet Videos Loaded:", petVideos);
+
+//     }
+
+//     catch(err){
+
+//         console.error(err);
+
+//     }
+
+// })();
+
+
+async function loadPetVideos() {
 
     try {
 
@@ -62,11 +92,11 @@ let petVideos = {
 
         petVideos = {
 
-            walk: saved.walk || petVideos.walk,
+            walk: saved.walk || "",
 
-            complete: saved.complete || petVideos.complete,
+            complete: saved.complete || "",
 
-            snooze: saved.snooze || petVideos.snooze
+            snooze: saved.snooze || ""
 
         };
 
@@ -74,13 +104,16 @@ let petVideos = {
 
     }
 
-    catch(err){
+    catch (err) {
 
         console.error(err);
 
     }
 
-})();
+}
+
+loadPetVideos();
+
 
 resizeCanvas();
 
@@ -148,6 +181,15 @@ ipcRenderer.on("play-snooze", () => {
         petVideos.snooze,
         "snooze"
     );
+
+});
+
+
+    ipcRenderer.on("reload-pet-videos", async () => {
+
+    console.log("📥 Reload event received");
+
+    await loadPetVideos();
 
 });
 
@@ -307,21 +349,38 @@ function draw(){
 
     const data = frame.data;
 
-    for(let i=0;i<data.length;i+=4){
+    for (let i = 0; i < data.length; i += 4) {
 
-        if(
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
 
-            data[i] < 60 &&
-            data[i+1] < 60 &&
-            data[i+2] < 60
+    // Average brightness
+    const brightness = (r + g + b) / 3;
 
-        ){
+    // Difference between channels
+    const rg = Math.abs(r - g);
+    const rb = Math.abs(r - b);
+    const gb = Math.abs(g - b);
 
-            data[i+3]=0;
+    // Remove only pixels that are REALLY black
+    if (
 
-        }
+        brightness < 18 &&
+
+        rg < 10 &&
+
+        rb < 10 &&
+
+        gb < 10
+
+    ) {
+
+        data[i + 3] = 0;
 
     }
+
+}
 
     ctx.putImageData(frame,0,0);
 
